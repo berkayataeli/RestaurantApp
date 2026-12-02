@@ -1,15 +1,15 @@
 package com.example.restaurantapp.dbmodel;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "CUSTOMER")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class Customer {
 
     @Id
@@ -29,10 +29,10 @@ public class Customer {
     @Column(name = "PHONE_NUMBER", nullable = false, unique = true)
     private String phoneNumber;
 
-    @Column(name = "ADDRESS", nullable = false, unique = true)
+    // Not unique: several customers can share an address.
+    @Column(name = "ADDRESS", nullable = false)
     private String address;
 
-    @Column(name = "NUMBER_OF_ORDER")
-    private Integer numberOfOrder;
-
+    @Column(name = "NUMBER_OF_ORDER", nullable = false)
+    private int numberOfOrder;
 }

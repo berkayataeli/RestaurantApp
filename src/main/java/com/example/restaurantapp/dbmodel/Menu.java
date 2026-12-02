@@ -1,15 +1,17 @@
 package com.example.restaurantapp.dbmodel;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.DayOfWeek;
 
 @Entity
-@Table(name = "MENU", uniqueConstraints = @UniqueConstraint(columnNames = "day_of_week"))
-@Data
+@Table(name = "MENU", uniqueConstraints = @UniqueConstraint(columnNames = {"RESTAURANT_ID", "DAY_OF_WEEK"}))
+@Getter
+@Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class Menu {
 
     @Id
@@ -17,7 +19,10 @@ public class Menu {
     @Column(name = "MENU_ID")
     private Long menuId;
 
-    @Column(name = "DAY_OF_WEEK", nullable = false, unique = true)
-    private String dayOfWeek;
+    @Column(name = "RESTAURANT_ID", nullable = false)
+    private Long restaurantId;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "DAY_OF_WEEK", nullable = false, length = 16)
+    private DayOfWeek dayOfWeek;
 }

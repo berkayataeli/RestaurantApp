@@ -1,15 +1,15 @@
 package com.example.restaurantapp.dbmodel;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "MENU_ITEM")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class MenuItem {
 
     @Id
@@ -22,5 +22,4 @@ public class MenuItem {
 
     @Column(name = "FOOD_ID", nullable = false)
     private Long foodId;
-
 }

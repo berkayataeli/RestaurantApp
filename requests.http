@@ -1,0 +1,68 @@
+### Sample requests (IntelliJ HTTP Client / VS Code REST Client). Run them top to bottom.
+### Dev users (password123): john, jane (customers), roma (restaurant 1), grill (restaurant 2), admin.
+
+### Public menu of restaurant 1
+GET http://localhost:8080/api/restaurants/1/menus/monday
+
+### Login as customer john
+# @name johnLogin
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"username": "john", "password": "password123"}
+
+### Login as restaurant roma
+# @name romaLogin
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"username": "roma", "password": "password123"}
+
+### john places an order (send it twice: the second answer is 200 + Idempotent-Replayed, same orderId)
+# @name createOrder
+POST http://localhost:8080/api/orders
+Authorization: Bearer {{johnLogin.response.body.accessToken}}
+Content-Type: application/json
+Idempotency-Key: requests-http-order-1
+
+{"restaurantId": 1, "items": [{"foodId": 1, "quantity": 2}, {"foodId": 2, "quantity": 1}]}
+
+### Order detail, customer view
+GET http://localhost:8080/api/orders/{{createOrder.response.body.orderId}}
+Authorization: Bearer {{johnLogin.response.body.accessToken}}
+
+### Order detail, restaurant view (priority + customer's order count)
+GET http://localhost:8080/api/orders/{{createOrder.response.body.orderId}}
+Authorization: Bearer {{romaLogin.response.body.accessToken}}
+
+### Restaurant dashboard: PREPARING orders, newest first
+GET http://localhost:8080/api/orders?status=PREPARING&page=0&size=20
+Authorization: Bearer {{romaLogin.response.body.accessToken}}
+
+### Restaurant moves the order forward
+PATCH http://localhost:8080/api/orders/{{createOrder.response.body.orderId}}/status
+Authorization: Bearer {{romaLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{"status": "DELIVERING"}
+
+### john's order history
+GET http://localhost:8080/api/orders?size=5
+Authorization: Bearer {{johnLogin.response.body.accessToken}}
+
+### Restaurant changes a price (visible on the menu immediately)
+PATCH http://localhost:8080/api/restaurants/1/foods/2
+Authorization: Bearer {{romaLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{"price": 12.50}
+
+### Restaurant replaces Saturday's menu
+PUT http://localhost:8080/api/restaurants/1/menus/saturday
+Authorization: Bearer {{romaLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{"foodIds": [1, 2, 3]}
+
+### Saturday menu
+GET http://localhost:8080/api/restaurants/1/menus/saturday

@@ -1,22 +1,17 @@
 package com.example.restaurantapp.mapper;
 
 import com.example.restaurantapp.dbmodel.Food;
-import com.example.restaurantapp.response.menu.MenuResponse;
+import com.example.restaurantapp.response.MenuResponse;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
+import org.mapstruct.MappingConstants;
 import org.mapstruct.ReportingPolicy;
 
 import java.util.List;
 
-import static com.example.restaurantapp.util.ApplicationConstants.MAPPER_COMPONENT_MODEL;
-
-@Mapper(componentModel = MAPPER_COMPONENT_MODEL, unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = MappingConstants.ComponentModel.SPRING, unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface MenuMapper {
 
-    @Mapping(target = "dayOfWeek", source = "dayOfWeek")
-    @Mapping(target = "foodList", source = "foodDtoList")
-    MenuResponse menuCreateMapper(String dayOfWeek, List<MenuResponse.FoodDto> foodDtoList);
+    MenuResponse.FoodDto toFoodDto(Food food);
 
-
-    MenuResponse.FoodDto foodToFoodDtoMapper(Food food);
+    List<MenuResponse.FoodDto> toFoodDtos(List<Food> foods);
 }

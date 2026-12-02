@@ -1,19 +1,22 @@
 package com.example.restaurantapp.dbmodel;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.math.BigDecimal;
 
 @Entity
 @Table(name = "ORDER_ITEM")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class OrderItem {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "order_item_seq")
+    @SequenceGenerator(name = "order_item_seq", sequenceName = "order_item_seq", allocationSize = 50)
     @Column(name = "ORDER_ITEM_ID")
     private Long orderItemId;
 
@@ -24,6 +27,9 @@ public class OrderItem {
     private Long foodId;
 
     @Column(name = "QUANTITY", nullable = false)
-    private Integer quantity;
+    private int quantity;
 
+    // Price at order time: later menu price changes must not rewrite order history.
+    @Column(name = "UNIT_PRICE", nullable = false, precision = 10, scale = 2)
+    private BigDecimal unitPrice;
 }
